@@ -10,6 +10,19 @@ use std::path::PathBuf;
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime};
 use libretifs::{AttrValue, Client, RecordView, Request, Response};
 
+/// Whether a library's `retifs.library` records (ADR-0032) say it's for
+/// `word`: `for` a list, or words separated by commas.
+fn made_for(records: &[RecordView], word: &str) -> bool {
+    records.iter().flat_map(|r| r.attrs.iter()).any(|(k, v)| {
+        k == "for"
+            && match v {
+                AttrValue::List(items) => items.iter().any(|i| matches!(i, AttrValue::Str(s) if s == word)),
+                AttrValue::Str(s) => s.split(',').any(|w| w.trim() == word),
+                _ => false,
+            }
+    })
+}
+
 pub const ME: &str = "me";
 /// What an event is (ADR-0025): the iCalendar media type.
 pub const TYPE: &str = libretifs::types::EVENT;
@@ -391,10 +404,13 @@ impl Calendar {
             .collect();
         names.retain(|n| !shares.contains(n));
         // A library is a calendar if it holds events, or says it is one
-        // (a new, empty calendar). Libraries of other kinds (photos, an
-        // address book) are left to the apps for them.
+        // (a new, empty calendar: its settings, or made for a calendar,
+        // ADR-0032). Libraries of other kinds (photos, an address book) are
+        // left to the apps for them.
         names.retain(|n| {
-            libretifs::types::terms(TYPE).into_iter().any(|t| !self.query(&mut c, n, vec![t]).is_empty()) || !self.query(&mut c, n, vec![format!("type={SETTINGS_TYPE}")]).is_empty()
+            libretifs::types::terms(TYPE).into_iter().any(|t| !self.query(&mut c, n, vec![t]).is_empty())
+                || !self.query(&mut c, n, vec![format!("type={SETTINGS_TYPE}")]).is_empty()
+                || made_for(&self.query(&mut c, n, vec!["type=retifs.library".into()]), "calendar")
         });
         names.sort_by_key(|n| n.to_lowercase());
         names.insert(0, ME.into());
