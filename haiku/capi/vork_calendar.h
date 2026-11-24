@@ -1,11 +1,11 @@
 /*
- * retifs Calendar's shared core, as C (haiku/capi): JSON in and out.
+ * vØrk Calendar's shared core, as C (haiku/capi): JSON in and out.
  * Every returned string is the caller's, freed with rc_free(). Calls block.
  * An event travels as the JSON string the core gave ("event_json").
  * Answers that can fail are objects with "error" when they did.
  */
-#ifndef RETIFS_CALENDAR_H
-#define RETIFS_CALENDAR_H
+#ifndef VORK_CALENDAR_H
+#define VORK_CALENDAR_H
 
 #ifdef __cplusplus
 extern "C" {

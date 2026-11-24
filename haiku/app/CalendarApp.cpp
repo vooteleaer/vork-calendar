@@ -1,11 +1,11 @@
 /*
- * retifs Calendar for Haiku, with the Haiku API: the same calendar as on
+ * vØrk Calendar for Haiku, with the Haiku API: the same calendar as on
  * Linux. A month to pick a day from (days with something on are marked), the
  * calendars (libraries) to show and the contacts' birthdays, the day's events
  * and what's coming up in two weeks; an editor for an event (when, where,
  * repeating, who), and sharing a calendar or one event.
  *
- * Everything comes from the shared Rust core through retifs_calendar.h, as
+ * Everything comes from the shared Rust core through vork_calendar.h, as
  * JSON, read into BMessages with BJson. The core's calls block, so they run
  * in a looper of their own (Worker), which answers whoever asked; waiting for
  * a shown library to change has one more (Watcher), so the calls don't queue
@@ -42,11 +42,11 @@
 #include <string.h>
 #include <vector>
 
-#include "retifs_calendar.h"
+#include "vork_calendar.h"
 
 using BPrivate::BCalendarView;
 
-static const char* kSignature = "application/x-vnd.retifs-calendar";
+static const char* kSignature = "application/x-vnd.vork-calendar";
 static const char* kMe = "me";
 
 enum {

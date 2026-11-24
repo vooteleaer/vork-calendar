@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+GenericName=Calendar
+Comment=Calendars in vØrk storage libraries, shared with whoever you invite
+Exec=vork-calendar
+Icon=org.vork.Calendar
+Terminal=false
+Categories=Office;Calendar;
+Keywords=calendar;events;vork;
+StartupNotify=true

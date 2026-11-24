@@ -1,6 +1,6 @@
 //! Shares a calendar three ways and one event, printing the links:
-//! `cargo run -p retifs-calendar-core --example share_check -- CALENDAR`.
-use retifs_calendar_core::Calendar;
+//! `cargo run -p vork-calendar-core --example share_check -- CALENDAR`.
+use vork_calendar_core::Calendar;
 
 fn main() {
     let ns = std::env::args().nth(1).unwrap_or_else(|| "cafa".into());

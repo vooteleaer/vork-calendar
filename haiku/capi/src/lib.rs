@@ -1,4 +1,4 @@
-//! retifs Calendar for Haiku: the shared core to C (and so to the BeAPI
+//! vØrk Calendar for Haiku: the shared core to C (and so to the BeAPI
 //! front end), JSON in and out. The same calls as the GTK front end makes.
 //!
 //! Every returned string is the caller's to free with `rc_free`. Calls
@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::ffi::{CStr, CString, c_char, c_int};
 
 use chrono::{Duration, NaiveDate};
-use retifs_calendar_core::{Calendar, Event, Form, Occurrence, REPEATS};
+use vork_calendar_core::{Calendar, Event, Form, Occurrence, REPEATS};
 use serde_json::{Value, json};
 
 fn out(v: Value) -> *mut c_char {
@@ -115,16 +115,16 @@ pub unsafe extern "C" fn rc_form_of(event: *const c_char, day: *const c_char) ->
     let v: Value = serde_json::from_str(&unsafe { arg(event) }).unwrap_or(Value::Null);
     let Some(e) = event_from(&v) else { return out(error("not an event")) };
     let day = date(&unsafe { arg(day) }).unwrap_or_else(|| chrono::Local::now().date_naive());
-    let start = e.start().unwrap_or(retifs_calendar_core::When::Day(day));
+    let start = e.start().unwrap_or(vork_calendar_core::When::Day(day));
     let end = e.end().unwrap_or(start);
-    let hm = |w: retifs_calendar_core::When, default: &str| match w {
-        retifs_calendar_core::When::At(t) => t.format("%H:%M").to_string(),
-        retifs_calendar_core::When::Day(_) => default.to_string(),
+    let hm = |w: vork_calendar_core::When, default: &str| match w {
+        vork_calendar_core::When::At(t) => t.format("%H:%M").to_string(),
+        vork_calendar_core::When::Day(_) => default.to_string(),
     };
     out(json!({
         "title": e.get("title"),
         "date": start.date().format("%Y-%m-%d").to_string(),
-        "all_day": matches!(start, retifs_calendar_core::When::Day(_)),
+        "all_day": matches!(start, vork_calendar_core::When::Day(_)),
         "from": hm(start, "12:00"),
         "until": hm(end, "13:00"),
         "repeat": e.repeat_index(),
@@ -143,7 +143,7 @@ pub unsafe extern "C" fn rc_new_event(ns: *const c_char, day: *const c_char) -> 
     let (ns, day) = unsafe { (arg(ns), arg(day)) };
     let day = date(&day).unwrap_or_else(|| chrono::Local::now().date_naive());
     let mut e = Event::new(&ns);
-    e.set("start", &retifs_calendar_core::at(day, 12, 0).format());
+    e.set("start", &vork_calendar_core::at(day, 12, 0).format());
     out(event_json(&e))
 }
 
@@ -250,7 +250,7 @@ pub unsafe extern "C" fn rc_change_counts(libraries: *const c_char) -> *mut c_ch
 /// Waits until one of the libraries in `known` (`{ns: count}`, the counts
 /// as last loaded) changes, for at most `timeout_ms`: `{"changed", "known"}`,
 /// the counts brought up to date. Blocks that long, so it is called from a
-/// thread of its own, which is answered the moment retifsd sees a change.
+/// thread of its own, which is answered the moment vorkd sees a change.
 ///
 /// # Safety
 /// `known` is a NUL-terminated string.

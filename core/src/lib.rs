@@ -1,16 +1,19 @@
-//! Calendars on retifs: the `type=event` records of ADR-0024 in any library
+//! Calendars on vØrk storage: the `type=event` records of ADR-0024 in any library
 //! (each library holding events is a calendar: the user's own, a club's
 //! family calendar), repeating events by their RFC 5545 rule, and the
 //! birthdays of the contacts the user can see, shown as yearly events
 //! without being copied. Attendees are contacts (`attendee:<contact id>`).
+//!
+//! ADR numbers here are vØrk storage's (`docs/storage/adr` in the vork
+//! repository).
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime};
-use libretifs::{AttrValue, Client, RecordView, Request, Response};
+use libvork::{AttrValue, Client, RecordView, Request, Response};
 
-/// Whether a library's `retifs.library` records (ADR-0032) say it's for
+/// Whether a library's `vork.library` records (ADR-0032) say it's for
 /// `word`: `for` a list, or words separated by commas.
 fn made_for(records: &[RecordView], word: &str) -> bool {
     records.iter().flat_map(|r| r.attrs.iter()).any(|(k, v)| {
@@ -25,9 +28,9 @@ fn made_for(records: &[RecordView], word: &str) -> bool {
 
 pub const ME: &str = "me";
 /// What an event is (ADR-0025): the iCalendar media type.
-pub const TYPE: &str = libretifs::types::EVENT;
+pub const TYPE: &str = libvork::types::EVENT;
 /// A library's calendar settings (ADR-0024): it marks a calendar with no events yet.
-pub const SETTINGS_TYPE: &str = "retifs.calendar";
+pub const SETTINGS_TYPE: &str = "vork.calendar";
 
 /// How an event may repeat, as an editor offers it: (label, RFC 5545 rule).
 pub const REPEATS: [(&str, &str); 5] =
@@ -351,7 +354,7 @@ impl Person {
     }
 }
 
-/// The connection to `retifsd`.
+/// The connection to `vorkd`.
 pub struct Calendar {
     rt: tokio::runtime::Runtime,
     store: PathBuf,
@@ -366,7 +369,7 @@ impl Default for Calendar {
 impl Calendar {
     pub fn new() -> Self {
         let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("a tokio runtime");
-        Calendar { rt, store: libretifs::default_store_dir() }
+        Calendar { rt, store: libvork::default_store_dir() }
     }
 
     fn client(&self) -> Result<Client, String> {
@@ -399,7 +402,7 @@ impl Calendar {
         // shared event) aren't calendars of its own: their source is.
         let shares: Vec<String> = names
             .iter()
-            .flat_map(|ns| self.query(&mut c, ns, vec!["type=retifs.share".into()]))
+            .flat_map(|ns| self.query(&mut c, ns, vec!["type=vork.share".into()]))
             .filter_map(|r| r.attrs.iter().find(|(k, _)| k == "name").and_then(|(_, v)| if let AttrValue::Str(s) = v { Some(s.clone()) } else { None }))
             .collect();
         names.retain(|n| !shares.contains(n));
@@ -408,9 +411,9 @@ impl Calendar {
         // ADR-0032). Libraries of other kinds (photos, an address book) are
         // left to the apps for them.
         names.retain(|n| {
-            libretifs::types::terms(TYPE).into_iter().any(|t| !self.query(&mut c, n, vec![t]).is_empty())
+            libvork::types::terms(TYPE).into_iter().any(|t| !self.query(&mut c, n, vec![t]).is_empty())
                 || !self.query(&mut c, n, vec![format!("type={SETTINGS_TYPE}")]).is_empty()
-                || made_for(&self.query(&mut c, n, vec!["type=retifs.library".into()]), "calendar")
+                || made_for(&self.query(&mut c, n, vec!["type=vork.library".into()]), "calendar")
         });
         names.sort_by_key(|n| n.to_lowercase());
         names.insert(0, ME.into());
@@ -421,10 +424,10 @@ impl Calendar {
     /// rule): what a system calendar a sync adapter keeps takes.
     pub fn events(&self, ns: &str) -> Result<Vec<Event>, String> {
         let mut c = self.client()?;
-        Ok(libretifs::types::terms(TYPE).into_iter().flat_map(|t| self.query(&mut c, ns, vec![t])).map(|r| Event::from_record(ns, &r)).collect())
+        Ok(libvork::types::terms(TYPE).into_iter().flat_map(|t| self.query(&mut c, ns, vec![t])).map(|r| Event::from_record(ns, &r)).collect())
     }
 
-    /// Library `ns`'s colour as a calendar (its `retifs.calendar` record), if it has one.
+    /// Library `ns`'s colour as a calendar (its `vork.calendar` record), if it has one.
     pub fn color(&self, ns: &str) -> Option<String> {
         let mut c = self.client().ok()?;
         self.query(&mut c, ns, vec![format!("type={SETTINGS_TYPE}")]).iter().find_map(|r| {
@@ -437,7 +440,7 @@ impl Calendar {
         let mut c = self.client()?;
         let mut out = Vec::new();
         for ns in libraries {
-            let records: Vec<RecordView> = libretifs::types::terms(TYPE).into_iter().flat_map(|t| self.query(&mut c, ns, vec![t])).collect();
+            let records: Vec<RecordView> = libvork::types::terms(TYPE).into_iter().flat_map(|t| self.query(&mut c, ns, vec![t])).collect();
             for r in records {
                 let e = Event::from_record(ns, &r);
                 let (Some(s), Some(en)) = (e.start(), e.end()) else { continue };
@@ -467,7 +470,7 @@ impl Calendar {
     }
 
     fn people_in(&self, c: &mut Client, ns: &str) -> Vec<Person> {
-        libretifs::types::terms(libretifs::types::PERSON)
+        libvork::types::terms(libvork::types::PERSON)
             .into_iter()
             .flat_map(|t| self.query(c, ns, vec![t]))
             .collect::<Vec<_>>()
@@ -517,7 +520,7 @@ impl Calendar {
         self.call(&mut c, Request::RecordDelete { ns: e.ns.clone(), id: id.clone() }).map(|_| ())
     }
 
-    /// A `retifs:` link to read library `ns` (a calendar, or a share made from one).
+    /// A `vork:` link to read library `ns` (a calendar, or a share made from one).
     fn read_link(&self, c: &mut Client, ns: &str, label: &str) -> Result<String, String> {
         let address = match self.call(c, Request::NsAddress { ns: ns.into() })? {
             Response::Channel { address } => address,
@@ -526,7 +529,7 @@ impl Calendar {
         let (node, _, _) = self.rt.block_on(c.ping()).map_err(|e| e.to_string())?;
         // `view=calendar` (ADR-0020): whatever opens the link joins the
         // library and opens it in a calendar.
-        let mut link = libretifs::link::Link::namespace(&address, &[node], Some(label));
+        let mut link = libvork::link::Link::namespace(&address, &[node], Some(label));
         link.params.push(("view".into(), "calendar".into()));
         Ok(link.to_string())
     }
@@ -592,7 +595,7 @@ impl Calendar {
 
     /// Waits until one of the libraries in `known` (with their change counts)
     /// changes, for at most `timeout`: whether one did, its count in `known`
-    /// brought up to date. retifsd answers the moment a change comes, so a
+    /// brought up to date. vorkd answers the moment a change comes, so a
     /// front end waiting on this (on a thread, with a `Calendar` of its own)
     /// shows an event at once instead of asking every few seconds.
     pub fn wait_change(&self, known: &mut HashMap<String, u64>, timeout: std::time::Duration) -> bool {
@@ -601,7 +604,7 @@ impl Calendar {
             std::thread::sleep(timeout.min(std::time::Duration::from_secs(5)));
             return false;
         }
-        match self.rt.block_on(libretifs::watch_any(watches, timeout)) {
+        match self.rt.block_on(libvork::watch_any(watches, timeout)) {
             Ok(Some((ns, count))) => {
                 known.insert(ns, count);
                 // Changes come in bursts (a sync merging many): a second
@@ -612,7 +615,7 @@ impl Calendar {
                 true
             }
             Ok(None) => false,
-            // retifsd away (restarting): not at once again.
+            // vorkd away (restarting): not at once again.
             Err(_) => {
                 std::thread::sleep(std::time::Duration::from_secs(5));
                 false

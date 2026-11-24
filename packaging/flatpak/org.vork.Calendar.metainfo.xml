@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.vork.Calendar</id>
+  <name>Calendar</name>
+  <summary>Calendars in vØrk storage libraries, shared with whoever you invite</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Calendars in vØrk storage libraries, shared with whoever you invite. It uses the vØrk storage daemon of this computer (the vork-storage .deb),
+    whose store all vØrk storage apps share. A prototype.</p>
+  </description>
+  <launchable type="desktop-id">org.vork.Calendar.desktop</launchable>
+  <url type="homepage">https://github.com/vooteleaer/vork-calendar</url>
+  <content_rating type="oars-1.1"/>
+</component>

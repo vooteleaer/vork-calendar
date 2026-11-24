@@ -1,4 +1,4 @@
-//! retifs Calendar for Linux: native GTK 4 / libadwaita over the shared core.
+//! vØrk Calendar for Linux: native GTK 4 / libadwaita over the shared core.
 //! A month to pick a day from, the calendars (libraries) to show, the day's
 //! events and what's coming up, and an editor for an event: when, where,
 //! repeating, and who (attendees are contacts, ADR-0024). Birthdays come
@@ -12,10 +12,10 @@ use std::sync::Arc;
 use adw::prelude::*;
 use chrono::{Datelike, Duration, Local, NaiveDate};
 use gtk::{gio, glib};
-use retifs_calendar_core::{Calendar, Event, Form, Occurrence, Person, When, ME, REPEATS};
+use vork_calendar_core::{Calendar, Event, Form, Occurrence, Person, When, ME, REPEATS};
 
 fn main() -> glib::ExitCode {
-    let app = adw::Application::builder().application_id("org.retifs.Calendar").build();
+    let app = adw::Application::builder().application_id("org.vork.Calendar").build();
     app.connect_activate(build);
     app.run()
 }
@@ -110,7 +110,7 @@ fn build(gapp: &adw::Application) {
         counts: RefCell::new(HashMap::new()),
     });
 
-    if let Some(d) = std::env::var("RETIFS_CALENDAR_DATE").ok().and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()) {
+    if let Some(d) = std::env::var("VORK_CALENDAR_DATE").ok().and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()) {
         select(&month, d);
     }
     {
@@ -143,7 +143,7 @@ fn build(gapp: &adw::Application) {
         add.connect_clicked(move |_| {
             let d = selected(&me.month);
             let mut e = Event::new(me.shown_libraries().first().map(String::as_str).unwrap_or(ME));
-            e.set("start", &retifs_calendar_core::at(d, 12, 0).format());
+            e.set("start", &vork_calendar_core::at(d, 12, 0).format());
             edit_event(&me, e, true);
         });
     }
@@ -215,7 +215,7 @@ fn reload(me: &Rc<App>) {
     });
 }
 
-/// Reloads when a library shown changes: retifsd says so the moment it
+/// Reloads when a library shown changes: vorkd says so the moment it
 /// does (`Calendar::wait_change`), waited for on a `Calendar` of its own so
 /// nothing else is held up meanwhile.
 fn watch_changes(me: &Rc<App>, watcher: Arc<Calendar>, mut known: HashMap<String, u64>) {
@@ -484,9 +484,9 @@ fn libs_at(me: &Rc<App>, i: u32) -> String {
     me.libraries.borrow().get(i as usize).cloned().unwrap_or_else(|| ME.into())
 }
 
-/// RETIFS_CALENDAR_SNAPSHOT=<file.png>: the window drawn to a file every 2 s.
+/// VORK_CALENDAR_SNAPSHOT=<file.png>: the window drawn to a file every 2 s.
 fn snapshot_on_request(window: &adw::ApplicationWindow) {
-    let Ok(path) = std::env::var("RETIFS_CALENDAR_SNAPSHOT") else { return };
+    let Ok(path) = std::env::var("VORK_CALENDAR_SNAPSHOT") else { return };
     let window = window.clone();
     glib::timeout_add_seconds_local(2, move || {
         let paintable = gtk::WidgetPaintable::new(Some(&window));
