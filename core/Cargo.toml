@@ -7,6 +7,6 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-libvork = { path = "../../vork/crates/libvork" }
+libvork = { path = "../../vork-storage/crates/libvork" }
 tokio = { version = "1", features = ["rt"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
