@@ -4,7 +4,7 @@ Calendars on [vØrk storage](https://github.com/vooteleaer/vork-storage): the `t
 
 > A demo app of [vØrk storage](https://github.com/vooteleaer/vork-storage), the storage that runs as an app on the vØrk network. To try it, start with [getting started](https://github.com/vooteleaer/vork-storage/blob/main/docs/getting-started.md). The app was first written for retifs, vØrk storage's predecessor, and moved here with its history.
 >
-> **Get it** from the [releases](https://github.com/vooteleaer/vork-calendar/releases): Haiku (`.hpkg`); on Linux, build it from source (below), beside vØrk and [vØrk storage](https://github.com/vooteleaer/vork-storage/releases).
+> **Get it** from the [releases](https://github.com/vooteleaer/vork-calendar/releases): Debian and Ubuntu (`.deb`, Debian 13 / Ubuntu 24.04 and newer) and Haiku (`.hpkg`), beside vØrk and [vØrk storage](https://github.com/vooteleaer/vork-storage/releases).
 
 - A month to pick a day from (days with something on are marked), the calendars to show, and the day's events with what's coming up in the next two weeks.
 - Events: title, all day or from–until, where, a note, repeating (every day, week, month or year; RFC 5545 rules, months without the day skipped), and who: attendees are your contacts (`attendee:<contact id>`), and their cards in vØrk Contacts list the events they're at.
