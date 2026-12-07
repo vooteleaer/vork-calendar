@@ -918,7 +918,7 @@ checksum = "03c2856837ef78f57382f06b2b8563a2f512f7185d732608fd9176cb3b8edf0e"
 
 [[package]]
 name = "vork-calendar-capi"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "serde_json",
@@ -927,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "vork-calendar-core"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "libvork",
@@ -936,7 +936,7 @@ dependencies = [
 
 [[package]]
 name = "vork-calendar-gtk"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "gtk4",
